@@ -1,6 +1,5 @@
 from langchain_community.document_loaders import PyPDFLoader, DirectoryLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from typing import List
 from langchain_core.documents import Document
 import os
@@ -96,19 +95,3 @@ def text_split(documents: List[Document]) -> List[Document]:
         return text_chunks
     except Exception as e:
         raise Exception(f"Failed to split documents: {str(e)}")
-
-def get_gemini_embeddings() -> GoogleGenerativeAIEmbeddings:
-    """
-    Initialize and return Google Generative AI embeddings.
-    
-    Returns:
-        GoogleGenerativeAIEmbeddings: Configured embeddings object.
-    
-    Raises:
-        Exception: If embedding initialization fails.
-    """
-    try:
-        embeddings = GoogleGenerativeAIEmbeddings(model="models/embedding-001")
-        return embeddings
-    except Exception as e:
-        raise Exception(f"Failed to initialize embeddings: {str(e)}")
