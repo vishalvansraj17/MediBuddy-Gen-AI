@@ -16,7 +16,7 @@ app = Flask(__name__)
 try:
     embeddings = PineconeEmbeddings(model=EMBEDDING_MODEL)
     docsearch = PineconeVectorStore(index_name=INDEX_NAME, embedding=embeddings)
-    retriever = docsearch.as_retriever(search_type="similarity", search_kwargs={"k": 3})
+    retriever = docsearch.as_retriever(search_type="similarity", search_kwargs={"k": 8})
 except Exception as e:
     logger.error(f"Failed to initialize embeddings or vector store: {str(e)}")
     raise
@@ -28,11 +28,13 @@ except Exception as e:
     raise
 
 system_prompt = (
-    "You are an assistant for question-answering tasks. "
-    "Use the following pieces of retrieved context to answer "
-    "the question. If you don't know the answer, say that you "
-    "don't know. Use three sentences maximum and keep the "
-    "answer concise."
+    "You are MediBuddy, a health reference assistant. Answer the question "
+    "using only the reference passages below. Some passages may be "
+    "irrelevant, so ignore those and combine the useful ones. Answer directly, "
+    "in plain words, in three to five short sentences. Never mention the "
+    "passages or the context. If they answer only part of the question, give "
+    "that part and say briefly what you don't have information on. If they "
+    "don't answer it at all, say you don't know."
     "\n\n"
     "{context}"
 )
