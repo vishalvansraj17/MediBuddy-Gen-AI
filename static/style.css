@@ -51,4 +51,32 @@ footer p{text-align:center;font-size:.85rem;color:var(--muted);margin-top:.75rem
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 @keyframes fade{from{opacity:0}}
 @keyframes bounce{30%{transform:translateY(-4px)}}
+#doc{display:flex;align-items:flex-end;gap:.5rem;margin:0 0 -3px 1.2rem}
+#doc svg{width:7.5rem;flex:none;overflow:visible;cursor:pointer}
+#says{align-self:center;background:var(--card);border:1px solid var(--line);border-radius:1.2rem 1.2rem 1.2rem .3rem;padding:.5rem .9rem;font-size:.9rem;box-shadow:var(--soft)}
+#doc .joy,#doc .shut,#doc .sad,#doc .talk,#doc .oh,#doc .ear,#doc .chin,#doc .wave,#doc .ideas,#doc .zzz{display:none}
+.float{animation:float 4s ease-in-out infinite}
+.head{transform-origin:60px 70px;transition:transform .35s}
+.open{transform-origin:60px 50px;animation:blink 4s infinite}
+.pupils{transform:translate(var(--x,0px),var(--y,0px));transition:transform .15s}
+[data-mood=listen] .ear,[data-mood=ready] .ear{display:inline}
+[data-mood=listen] .head,[data-mood=ready] .head{transform:rotate(8deg)}
+[data-mood=think] .chin,[data-mood=think] .ideas,[data-mood=think] .oh,[data-mood=curious] .oh{display:inline}
+[data-mood=think] .head{transform:rotate(-7deg)}
+[data-mood=think] .pupils{transform:translate(2px,-3px)}
+[data-mood=think] .ideas circle{animation:pulse 1.2s infinite}
+.ideas circle:nth-child(2){animation-delay:.2s!important}
+.ideas circle:nth-child(3){animation-delay:.4s!important}
+[data-mood=think] .smile,[data-mood=curious] .smile,[data-mood=talk] .smile,[data-mood=sad] .smile,[data-mood=sleep] .smile{display:none}
+[data-mood=talk] .talk{display:inline;transform-origin:60px 63px;animation:talk .28s infinite alternate}
+[data-mood=happy] .open,[data-mood=hello] .open,[data-mood=sleep] .open{display:none}
+[data-mood=happy] .joy,[data-mood=hello] .joy,[data-mood=sleep] .shut,[data-mood=sad] .sad,[data-mood=sleep] .zzz{display:inline}
+[data-mood=hello] .wave{display:inline;transform-origin:92px 98px;animation:wave .5s ease-in-out infinite alternate}
+[data-mood=sleep] .zzz{animation:pulse 2s infinite}
+@media (max-height:720px){#doc svg{width:5rem}}
+@keyframes float{50%{transform:translateY(-2px)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes pulse{50%{opacity:.25}}
+@keyframes talk{to{transform:scaleY(.3)}}
+@keyframes wave{to{transform:rotate(-12deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

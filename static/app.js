@@ -2,6 +2,31 @@ const $ = (id) => document.getElementById(id);
 const form = $("form"), input = $("question"), send = $("send"), log = $("log");
 let pending = false, session = 0;
 
+const doc = $("doc");
+const LINES = {
+  idle: "Ask me anything about health.", listen: "I'm listening…", ready: "Press Enter when you're ready.",
+  think: "Let me check the book…", talk: "Here's what I found.", happy: "Anything else?",
+  sad: "Oh no, that didn't work.", sleep: "Resting my eyes…", hello: "Hi there!", curious: "Good one to ask!",
+};
+let moodTimer, pauseTimer, sleepTimer;
+
+// Show a mood; after "ms", move on to "next" or to whatever fits the page.
+function mood(name, ms, next) {
+  clearTimeout(moodTimer);
+  doc.dataset.mood = name;
+  $("says").textContent = LINES[name];
+  if (ms) moodTimer = setTimeout(() => {
+    if (next) mood(next, 2500);
+    else mood(pending ? "think" : input.value.trim() ? "listen" : "idle");
+  }, ms);
+}
+
+function stayAwake() {
+  clearTimeout(sleepTimer);
+  if (doc.dataset.mood === "sleep") mood("hello", 1500);
+  sleepTimer = setTimeout(() => { if (!pending) mood("sleep"); }, 40000);
+}
+
 function el(tag, cls, text) {
   const node = document.createElement(tag);
   if (cls) node.className = cls;
@@ -36,6 +61,7 @@ function reveal(bubble, text) {
     span.style.animationDelay = i * step + "s";
     bubble.append(span);
   });
+  return parts.length * step * 1000 + 1200;
 }
 
 function updateComposer() {
@@ -60,6 +86,8 @@ async function ask(raw) {
   dots.setAttribute("aria-label", "MediBuddy is looking that up");
   dots.append(el("i"), el("i"), el("i"));
   reply.bubble.append(dots);
+  clearTimeout(pauseTimer);
+  mood("think");
   scrollDown();
   const slow = setTimeout(() => {
     reply.bubble.append(el("span", "note", "Still working. MediBuddy can take up to a minute to wake up."));
@@ -82,8 +110,9 @@ async function ask(raw) {
   if (mine !== session) return; // "New chat" was pressed while waiting
 
   reply.bubble.textContent = "";
-  if (answer) reveal(reply.bubble, answer);
+  if (answer) mood("talk", reveal(reply.bubble, answer), "happy");
   else {
+    mood("sad", 4000);
     reply.row.classList.add("failed");
     reply.bubble.textContent = "MediBuddy couldn't answer just now. Please try again.";
   }
@@ -93,7 +122,13 @@ async function ask(raw) {
 }
 
 form.addEventListener("submit", (e) => { e.preventDefault(); ask(input.value); });
-input.addEventListener("input", updateComposer);
+input.addEventListener("input", () => {
+  updateComposer();
+  clearTimeout(pauseTimer);
+  if (pending) return;
+  mood(input.value.trim() ? "listen" : "idle");
+  if (input.value.trim()) pauseTimer = setTimeout(() => mood("ready"), 1800);
+});
 input.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(input.value); }
 });
@@ -106,4 +141,24 @@ $("reset").addEventListener("click", () => {
   $("reset").hidden = true;
   updateComposer();
   input.focus();
+  clearTimeout(pauseTimer);
+  mood("hello", 2500);
 });
+
+document.querySelectorAll(".chips button").forEach((b) => {
+  b.addEventListener("mouseenter", () => { if (!pending) mood("curious"); });
+  b.addEventListener("mouseleave", () => { if (!pending) mood("idle"); });
+});
+doc.querySelector("svg").addEventListener("click", () => { if (!pending) mood("hello", 2000); });
+// Her eyes follow the pointer.
+document.addEventListener("pointermove", (e) => {
+  const r = doc.getBoundingClientRect();
+  const dx = e.clientX - (r.left + 60), dy = e.clientY - (r.top + 50);
+  const d = Math.hypot(dx, dy) || 1;
+  doc.style.setProperty("--x", (dx / d) * 2 + "px");
+  doc.style.setProperty("--y", (dy / d) * 2 + "px");
+  stayAwake();
+});
+["keydown", "pointerdown"].forEach((t) => document.addEventListener(t, stayAwake));
+mood("hello", 2500);
+stayAwake();
